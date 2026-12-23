@@ -1,0 +1,35 @@
+[project]
+name = "property-data-trust"
+version = "0.1.0"
+description = "Turns messy property data into data people can trust, with a record of every change."
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "fastapi>=0.168,<1",
+    "psycopg[binary]>=3.3,<4",
+]
+
+[project.optional-dependencies]
+dev = [
+    "httpx>=0.29",
+    "pytest>=9",
+    "python-dotenv>=1.2",
+    "uvicorn>=0.58",
+]
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["app"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.vercel]
+entrypoint = "app.main:app"
+
+# Vercel installs the Python packages, then runs this to build the React pages.
+[tool.vercel.scripts]
+build = "cd frontend && npm ci && npm run build"

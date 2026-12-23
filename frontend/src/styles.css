@@ -1,0 +1,18 @@
+body {
+  margin: 0;
+  color: #1c2430;
+  font: 16px/1.5 system-ui, sans-serif;
+}
+main {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+}
+button {
+  min-height: 44px;
+  padding: 0 1rem;
+  font: inherit;
+}
+[role="alert"] {
+  color: #a4161a;
+}
