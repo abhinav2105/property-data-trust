@@ -86,3 +86,84 @@ export async function uploadFile(file: File): Promise<{ id: number }> {
   body.append("file", file);
   return request("/api/imports", { method: "POST", body });
 }
+
+export type Candidate = {
+  value: string;
+  note?: string;
+  source?: string;
+  row_number?: number;
+  import_id?: number | null;
+  listed_date?: string | null;
+  warnings?: string[];
+};
+
+export type Question = {
+  id: number;
+  property_id: number;
+  field: string;
+  problem: string;
+  message: string;
+  blocks_export: boolean;
+  candidates: Candidate[];
+  suggested_value: string | null;
+  suggestion_strength: "strong" | "weak" | "none";
+  suggestion_reason: string | null;
+  address: string;
+  city: string;
+  state: string;
+  current_value: string | null;
+};
+
+export type HouseRecord = {
+  id: number;
+  import_id: number;
+  row_number: number;
+  source: string;
+  filename: string;
+  data: Record<string, string>;
+};
+
+export type House = {
+  id: number;
+  export_status: Status;
+  human_fields: string[];
+  values: Record<string, string | null>;
+  records: HouseRecord[];
+  history: {
+    id: number;
+    field: string;
+    old_value: string | null;
+    new_value: string | null;
+    actor_type: "rule" | "person";
+    actor: string;
+    reason: string;
+    created_at: string;
+    import_id: number | null;
+  }[];
+  questions: {
+    id: number;
+    field: string;
+    problem: string;
+    message: string;
+    status: "open" | "approved" | "edited" | "rejected";
+    decided_value: string | null;
+    decided_by: string | null;
+    decided_at: string | null;
+  }[];
+};
+
+export type Answer = { property_id: number; status: string; value: string | null };
+
+export const listQuestions = () => request<Question[]>("/api/reviews");
+export const getHouse = (id: number) => request<House>(`/api/properties/${id}`);
+export const reopenQuestion = (id: number) =>
+  request<{ id: number }>(`/api/reviews/${id}/reopen`, { method: "POST" });
+export const answerQuestion = (
+  id: number,
+  answer: { value: string | null; reviewer: string; note: string },
+) =>
+  request<Answer>(`/api/reviews/${id}/decision`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(answer),
+  });

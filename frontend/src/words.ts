@@ -29,6 +29,8 @@ const PROBLEMS: Record<string, string> = {
   date_mismatch: "Listing date and days listed don't fit together",
   lookalike: "Same details as a house at another address",
   rejected_row: "Row we couldn't use",
+  match_by_address: "Matched by address",
+  newer_import: "Newer file",
 };
 
 export const fieldName = (field: string) => FIELDS[field] ?? field.replace(/_/g, " ");
@@ -40,6 +42,7 @@ export function problemName(problem: string): string {
   if (kind === "missing") return `Missing ${field}`;
   if (kind === "invalid") return `Impossible ${field}`;
   if (kind === "conflict") return `Sources disagree on ${field}`;
+  if (kind === "new") return `New information about ${fieldName(rest.slice(1).join("_"))}`;
   return problem.replace(/_/g, " ");
 }
 
@@ -54,5 +57,10 @@ export const when = (iso: string) =>
 export function fieldValue(field: string, value: string | null): string {
   if (value === null) return "blank";
   const isMoney = field === "list_price" || field.endsWith("estimate") || field.startsWith("rent");
-  return isMoney ? `$${Number(value).toLocaleString("en-US")}` : value;
+  if (isMoney) return `$${Number(value).toLocaleString("en-US")}`;
+  return field === "sqft" || field === "lot_sqft"
+    ? `${Number(value).toLocaleString("en-US")} sqft`
+    : value;
 }
+
+export const sentenceCase = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);

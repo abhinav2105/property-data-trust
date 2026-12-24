@@ -3,7 +3,7 @@ import { type ImportReport, commitImport, discardImport, getImport } from "./api
 import { Street } from "./Street";
 import { count, fieldName, fieldValue, percent, problemName, when } from "./words";
 
-export function ImportPage({ id }: { id: number }) {
+export function ImportPage({ id, onAdded }: { id: number; onAdded: () => void }) {
   const [item, setItem] = useState<ImportReport | null>(null);
   const [error, setError] = useState("");
   const [working, setWorking] = useState<"" | "commit" | "discard">("");
@@ -17,6 +17,7 @@ export function ImportPage({ id }: { id: number }) {
     setError("");
     try {
       setItem(await (action === "commit" ? commitImport(id) : discardImport(id)));
+      if (action === "commit") onAdded();
       window.scrollTo(0, 0);
     } catch (e) {
       setError((e as Error).message);
@@ -92,6 +93,13 @@ function Decision(props: {
           {count(result.new_houses, "new house")}, {count(result.changed_values, "updated value")}{" "}
           and {count(result.questions, "question")} for a person to answer.
         </p>
+        {result.questions > 0 && (
+          <div className="actions">
+            <a className="button" href="#/review">
+              Go to the review queue
+            </a>
+          </div>
+        )}
       </section>
     );
   }

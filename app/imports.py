@@ -180,8 +180,7 @@ def discard(conn: Connection, import_id: int) -> None:
 
 def commit(conn: Connection, import_id: int) -> None:
     """Apply a staged import. The caller's transaction makes it all or nothing."""
-    # One commit at a time, so two files can't both create the same house.
-    conn.execute("SELECT pg_advisory_xact_lock(726002)")
+    lock_trusted_data(conn)
     item = _get_import(conn, import_id, lock=True)
     _require_staged(item)
     planned = _plan(conn, import_id, item["summary"])
@@ -191,13 +190,23 @@ def commit(conn: Connection, import_id: int) -> None:
             "SELECT id, row_number FROM raw_rows WHERE import_id = %s", (import_id,)
         )
     }
+    _apply(conn, import_id, planned, raw_ids)
+    conn.execute(
+        "UPDATE imports SET status = 'committed', committed_at = now(),"
+        " summary = summary || %s WHERE id = %s",
+        (Jsonb({"result": _result(planned)}), import_id),
+    )
+
+
+def _apply(conn: Connection, import_id: int, planned: "Planned", raw_ids: dict[int, int]) -> None:
     new_ids = _insert_properties(conn, [house for house, known, _ in planned if not known])
     history, questions, links, updates = [], [], [], []
     for house, known, plan in planned:
         property_id = known or new_ids[house.match_key]
         arrived = [row for row in house.rows if row.import_id == import_id]
         links += [
-            {"id": raw_ids[row.row_number], "property_id": property_id} for row in arrived
+            {"id": raw_ids[row.row_number], "property_id": property_id}
+            for row in arrived if raw_ids
         ]
         if known:
             history += [_change_entry(property_id, change) for change in plan.changes]
@@ -226,11 +235,24 @@ def commit(conn: Connection, import_id: int) -> None:
         " FROM jsonb_to_recordset(%s) AS l(id bigint, property_id bigint) WHERE raw_rows.id = l.id",
         (Jsonb(links),),
     )
-    conn.execute(
-        "UPDATE imports SET status = 'committed', committed_at = now(),"
-        " summary = summary || %s WHERE id = %s",
-        (Jsonb({"result": _result(planned)}), import_id),
-    )
+
+
+def lock_trusted_data(conn: Connection) -> None:
+    """One writer at a time, so two people can't change the same house at once."""
+    conn.execute("SELECT pg_advisory_xact_lock(726002)")
+
+
+def recheck(conn: Connection, property_id: int) -> None:
+    """Work a house out again from the latest record of every source."""
+    known = conn.execute("SELECT * FROM properties WHERE id = %s", (property_id,)).fetchall()
+    rows = _latest_rows_per_source(conn, [property_id])
+    other_keys = {key: known[0]["match_key"] for key in known[0]["other_keys"]}
+    trusted = _load_trusted(conn, known)
+    planned = [
+        (house, property_id, plan_update(house, trusted[house.match_key][1]))
+        for house in build_houses(rows, datetime.now(TIME_ZONE).date(), other_keys)
+    ]
+    _apply(conn, max(row.import_id for row in rows), planned, {})
 
 
 Planned = list[tuple[House, int | None, Plan]]
@@ -248,7 +270,8 @@ def _plan(conn: Connection, import_id: int, summary: dict) -> Planned:
     )
     keys = {match_key(row.values) for row in rows if not row.reject_reason}
     known = conn.execute(
-        "SELECT * FROM properties WHERE match_key = ANY(%s) OR other_keys && %s",
+        "SELECT * FROM properties WHERE merged_into IS NULL"
+        " AND (match_key = ANY(%s) OR other_keys && %s)",
         (list(keys), list(keys)),
     ).fetchall()
     other_keys = {key: p["match_key"] for p in known for key in p["other_keys"]}

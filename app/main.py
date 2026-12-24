@@ -6,8 +6,9 @@ from pathlib import Path
 import psycopg
 from fastapi import FastAPI, Request, UploadFile
 from fastapi.responses import JSONResponse
+from pydantic import BaseModel, Field
 
-from app import imports
+from app import imports, reviews
 from app.csv_file import FileRejected
 from app.db import DatabaseNotConfigured, connect
 
@@ -28,17 +29,20 @@ def database_unavailable(_: Request, exc: Exception) -> JSONResponse:
 
 
 @app.exception_handler(FileRejected)
-def file_rejected(_: Request, exc: FileRejected) -> JSONResponse:
+@app.exception_handler(reviews.DecisionRefused)
+def cannot_use(_: Request, exc: ValueError) -> JSONResponse:
     return JSONResponse({"detail": str(exc)}, status_code=422)
 
 
 @app.exception_handler(imports.ImportNotFound)
-def not_found(_: Request, exc: imports.ImportNotFound) -> JSONResponse:
+@app.exception_handler(reviews.NotFound)
+def not_found(_: Request, exc: LookupError) -> JSONResponse:
     return JSONResponse({"detail": str(exc)}, status_code=404)
 
 
 @app.exception_handler(imports.ImportAlreadyHandled)
-def already_handled(_: Request, exc: imports.ImportAlreadyHandled) -> JSONResponse:
+@app.exception_handler(reviews.AlreadyDecided)
+def already_handled(_: Request, exc: RuntimeError) -> JSONResponse:
     return JSONResponse({"detail": str(exc)}, status_code=409)
 
 
@@ -75,6 +79,38 @@ def discard_import(import_id: int) -> dict:
     with connect() as conn:
         imports.discard(conn, import_id)
     return get_import(import_id)
+
+
+class Decision(BaseModel):
+    value: str | None = Field(max_length=200)  # null: none of the options is right
+    reviewer: str = Field(max_length=100)
+    note: str = Field(default="", max_length=1000)
+
+
+@app.get("/api/reviews")
+def list_reviews() -> list[dict]:
+    with connect() as conn:
+        return reviews.list_open(conn)
+
+
+@app.post("/api/reviews/{item_id}/decision")
+def decide_review(item_id: int, decision: Decision) -> dict:
+    with connect() as conn:
+        return reviews.decide(
+            conn, item_id, decision.value, decision.reviewer, decision.note
+        )
+
+
+@app.post("/api/reviews/{item_id}/reopen", status_code=201)
+def reopen_review(item_id: int) -> dict:
+    with connect() as conn:
+        return {"id": reviews.reopen(conn, item_id)}
+
+
+@app.get("/api/properties/{property_id}")
+def get_property(property_id: int) -> dict:
+    with connect() as conn:
+        return reviews.get_property(conn, property_id)
 
 
 # API routes always win over these files. check_dir=False lets the API and its

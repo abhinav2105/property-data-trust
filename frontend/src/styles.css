@@ -33,14 +33,44 @@ input[type="file"]:focus-visible + label {
 .site {
   background: var(--night);
 }
-.site a {
-  display: block;
+.site > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 1.5rem;
   max-width: 64rem;
   margin: 0 auto;
-  padding: 1rem 1.25rem 0;
+  padding: 0.5rem 1.25rem 0;
+}
+.site a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #cfdcf2;
+  text-decoration: none;
+}
+.site .name {
   color: #fff;
   font-weight: 700;
-  text-decoration: none;
+}
+.site nav {
+  display: flex;
+  gap: 1.5rem;
+}
+.site nav a:hover,
+.site nav a[aria-current] {
+  color: #fff;
+  box-shadow: inset 0 -3px var(--amber);
+}
+.badge {
+  margin-left: 0.45rem;
+  padding: 0 0.5rem;
+  border-radius: 1rem;
+  background: var(--amber);
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 700;
 }
 main {
   max-width: 64rem;
@@ -131,6 +161,17 @@ p {
 input:disabled + .button {
   opacity: 0.6;
   cursor: progress;
+}
+.button.plain {
+  border-color: transparent;
+  background: none;
+  color: var(--blue);
+}
+.button.plain:hover {
+  background: var(--wash);
+}
+a.button {
+  text-decoration: none;
 }
 .actions {
   display: flex;
@@ -389,6 +430,253 @@ summary {
   border-bottom: 0;
 }
 
+/* Review */
+.saved {
+  margin-top: 1.5rem;
+  padding: 0.75rem 1rem;
+  border-left: 4px solid var(--green);
+  background: #edf7f2;
+  max-width: none;
+  font-weight: 600;
+}
+.review {
+  display: grid;
+  grid-template-columns: 17rem minmax(0, 1fr);
+  gap: 2rem;
+  margin-top: 2rem;
+}
+.queue label {
+  display: block;
+  font-weight: 650;
+}
+.queue select {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 0.3rem;
+  padding: 0 0.5rem;
+  border: 1px solid #7f9bc0;
+  border-radius: 4px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+.queue ul {
+  max-height: 75vh;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+.queue a {
+  display: grid;
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid var(--line);
+  border-left: 5px solid var(--amber);
+  color: inherit;
+  text-decoration: none;
+}
+.queue a.blocks {
+  border-left-color: var(--red);
+}
+.queue a span {
+  color: var(--soft-ink);
+  font-size: 0.92rem;
+}
+.queue a:hover {
+  background: var(--wash);
+}
+.queue a[aria-current] {
+  background: #dfe9f7;
+}
+.detail h2 {
+  margin: 0 0 0.4rem;
+}
+.detail .panel {
+  margin-top: 2.5rem;
+}
+.detail h3 {
+  margin-top: 0;
+}
+.back {
+  display: none;
+}
+.suggestion {
+  padding: 0.8rem 1rem;
+  border-radius: 6px;
+  background: #edf7f2;
+}
+.suggestion.weak {
+  background: #fff3d3;
+}
+.suggestion.none {
+  background: var(--wash);
+}
+fieldset {
+  min-width: 0;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  border: 0;
+}
+legend {
+  padding: 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+.option {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 0.6rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid #a9bacd;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.option:has(:checked) {
+  border-color: var(--blue);
+  background: var(--wash);
+  box-shadow: inset 0 0 0 1px var(--blue);
+}
+.option input {
+  flex: none;
+  width: 1.2rem;
+  height: 1.2rem;
+  margin: 0.15rem 0 0;
+  accent-color: var(--blue);
+}
+.option small {
+  display: block;
+  color: var(--soft-ink);
+  font-size: 0.92rem;
+}
+.option .caution {
+  color: #875a00;
+}
+.field {
+  display: block;
+  flex: 1 1 14rem;
+  margin-top: 1rem;
+  font-weight: 650;
+}
+.field input {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 0.3rem;
+  padding: 0 0.75rem;
+  border: 1px solid #7f9bc0;
+  border-radius: 4px;
+  color: inherit;
+  font: inherit;
+  font-weight: 400;
+}
+.who {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+}
+
+/* Records side by side */
+.records {
+  margin: 0.75rem 0 1rem;
+  overflow-x: auto;
+}
+.records th,
+.records td {
+  padding: 0.45rem 0.9rem 0.45rem 0;
+  white-space: nowrap;
+}
+.records thead th {
+  white-space: normal;
+}
+.records small {
+  display: block;
+  color: var(--soft-ink);
+  font-weight: 400;
+}
+.records .in-question > * {
+  background: #fff3d3;
+  font-weight: 700;
+}
+.blank {
+  color: #5f6f83;
+  font-style: italic;
+  font-weight: 400;
+}
+
+/* House */
+.loading {
+  margin-top: 2rem;
+}
+.hero .house-status {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 1.25rem;
+  color: #fff;
+  font-weight: 650;
+}
+.house-status .house {
+  display: block;
+  width: 40px;
+  height: 45px;
+}
+.values {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 8rem), 1fr));
+  gap: 1.25rem 1.5rem;
+  margin: 0;
+}
+.values dt {
+  color: var(--soft-ink);
+}
+.values dd {
+  margin: 0;
+}
+.values dd > * {
+  display: block;
+}
+.values strong {
+  font-size: 1.2rem;
+}
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--blue);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.history {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.history li {
+  padding: 0.8rem 0 0.8rem 1rem;
+  border-top: 1px solid var(--line);
+}
+.history li.person {
+  padding-left: calc(1rem - 5px);
+  border-left: 5px solid var(--green);
+}
+.history h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+.history h3 > span {
+  margin-left: 0.4rem;
+  font-weight: 450;
+}
+.history p {
+  margin: 0;
+}
+.history small {
+  color: var(--soft-ink);
+  font-size: 0.9rem;
+}
+
 /* Findings */
 .findings {
   display: grid;
@@ -507,6 +795,27 @@ td:last-child {
   }
   .home .inner {
     display: block;
+  }
+  /* One thing at a time on a phone: the list, then the question. */
+  .review {
+    display: block;
+    margin-top: 1.5rem;
+  }
+  .review:not(.picked) .detail,
+  .review.picked .queue {
+    display: none;
+  }
+  .queue ul {
+    max-height: none;
+  }
+  .back {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .detail .actions .button {
+    justify-content: center;
+    width: 100%;
   }
   .home .inner > :first-child {
     padding-bottom: 1.5rem;

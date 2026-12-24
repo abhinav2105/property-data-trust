@@ -295,7 +295,7 @@ def _newer_record(tied: dict, today: date) -> tuple | None:
         newest[value] = max(dates)
     latest = max(newest.values())
     leaders = [value for value, day in newest.items() if day == latest]
-    return (leaders[0], "It has the newer date.") if len(leaders) == 1 else None
+    return (leaders[0], "The suggested value has the newer date.") if len(leaders) == 1 else None
 
 
 def _better_source(tied: dict, scores: dict) -> tuple | None:
@@ -305,7 +305,7 @@ def _better_source(tied: dict, scores: dict) -> tuple | None:
         reverse=True,
     )
     if ranked[0][0] - ranked[1][0] >= MIN_SCORE_GAP:
-        return ranked[0][2], "Its source is more reliable overall."
+        return ranked[0][2], "The suggested value comes from a more reliable source."
     return None
 
 
