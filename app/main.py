@@ -1,14 +1,16 @@
 """API and web app entry point."""
 
 import logging
+from datetime import datetime
 from pathlib import Path
+from typing import Annotated, Literal
 
 import psycopg
-from fastapi import FastAPI, Request, UploadFile
-from fastapi.responses import JSONResponse
+from fastapi import FastAPI, Query, Request, UploadFile
+from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field
 
-from app import imports, reviews
+from app import houses, imports, reviews
 from app.csv_file import FileRejected
 from app.db import DatabaseNotConfigured, connect
 
@@ -105,6 +107,28 @@ def decide_review(item_id: int, decision: Decision) -> dict:
 def reopen_review(item_id: int) -> dict:
     with connect() as conn:
         return {"id": reviews.reopen(conn, item_id)}
+
+
+@app.get("/api/properties")
+def list_properties(
+    status: Literal["", "ready", "warning", "blocked"] = "",
+    search: Annotated[str, Query(max_length=100)] = "",
+    page: Annotated[int, Query(ge=1, le=100_000)] = 1,
+) -> dict:
+    with connect() as conn:
+        return houses.list_houses(conn, status, search, page)
+
+
+@app.get("/api/export.csv")
+def export_properties(include_gaps: bool = True) -> Response:
+    with connect() as conn:
+        content = houses.export_csv(conn, include_gaps)
+    today = datetime.now(imports.TIME_ZONE).date()
+    return Response(
+        content.encode("utf-8-sig"),  # the marker makes Excel read accents correctly
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="clean-properties-{today}.csv"'},
+    )
 
 
 @app.get("/api/properties/{property_id}")

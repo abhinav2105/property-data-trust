@@ -604,6 +604,59 @@ legend {
   font-weight: 400;
 }
 
+/* Houses */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1rem 1.5rem;
+  margin-bottom: 1.25rem;
+}
+.filters .field {
+  margin-top: 0;
+}
+.filters > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.filter {
+  min-height: 44px;
+  padding: 0 0.9rem;
+  border: 1px solid #7f9bc0;
+  border-radius: 4px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.filter[aria-pressed="true"] {
+  border-color: var(--blue);
+  background: var(--blue);
+  color: #fff;
+  font-weight: 650;
+}
+.house-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+}
+.house-state .house {
+  width: 20px;
+  height: 22px;
+}
+.pages {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+.pages .button:disabled {
+  cursor: default;
+}
+
 /* House */
 .loading {
   margin-top: 2rem;

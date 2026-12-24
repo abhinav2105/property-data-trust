@@ -139,7 +139,10 @@ export function ReviewPage({ selectedId }: { selectedId: number | null }) {
         </div>
       ) : (
         <div className="actions">
-          <a className="button" href="#/">
+          <a className="button" href="#/houses">
+            See and export the houses
+          </a>
+          <a className="button quiet" href="#/">
             Import a file
           </a>
         </div>

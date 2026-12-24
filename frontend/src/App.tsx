@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { listQuestions } from "./api";
 import { HousePage } from "./HousePage";
+import { HousesPage } from "./HousesPage";
 import { ImportPage } from "./ImportPage";
 import { ImportsPage } from "./ImportsPage";
 import { ReviewPage } from "./ReviewPage";
@@ -34,11 +35,12 @@ export function App() {
     content = <ImportPage key={id} id={Number(id)} onAdded={refreshCount} />;
   } else if (page === "review") {
     content = <ReviewPage selectedId={id ? Number(id) : null} />;
-  } else if (page === "houses" && id) {
-    content = <HousePage key={id} id={Number(id)} />;
+  } else if (page === "houses") {
+    content = id ? <HousePage key={id} id={Number(id)} /> : <HousesPage />;
   }
 
-  const current = page === "review" ? "review" : page === "houses" ? "" : "import";
+  // A single house belongs to no menu item, so nothing is highlighted there.
+  const current = page === "houses" && id ? "" : page === "review" || page === "houses" ? page : "import";
   return (
     <>
       <header className="site">
@@ -52,6 +54,9 @@ export function App() {
             </a>
             <a href="#/review" aria-current={current === "review" ? "page" : undefined}>
               Review{open ? <span className="badge">{open}</span> : null}
+            </a>
+            <a href="#/houses" aria-current={current === "houses" ? "page" : undefined}>
+              Export
             </a>
           </nav>
         </div>

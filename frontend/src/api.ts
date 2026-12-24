@@ -167,3 +167,28 @@ export const answerQuestion = (
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(answer),
   });
+
+export type HouseRow = {
+  id: number;
+  address: string;
+  city: string;
+  state: string;
+  zip: string | null;
+  beds: number | null;
+  baths: string | null;
+  sqft: number | null;
+  list_price: string | null;
+  export_status: Status;
+};
+
+export type HouseList = {
+  counts: Record<Status, number>;
+  total: number;
+  page_size: number;
+  houses: HouseRow[];
+};
+
+export const listHouses = (status: Status | "", search: string, page: number) =>
+  request<HouseList>(
+    `/api/properties?${new URLSearchParams({ status, search, page: String(page) })}`,
+  );

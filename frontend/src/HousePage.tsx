@@ -52,6 +52,7 @@ export function HousePage({ id }: { id: number }) {
     <>
       <div className="hero">
         <div className="inner">
+          <a href="#/houses">All houses</a>
           <h1>{values.address}</h1>
           <p>
             {values.city}, {values.state} {values.zip}
