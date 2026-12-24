@@ -10,6 +10,7 @@ const STATUS = {
   blocked: "Held back until the price is settled",
 };
 const SHOWN = [
+  "address", "city",
   "list_price", "beds", "baths", "sqft", "zip", "property_type", "status", "year_built",
   "lot_sqft", "arv_estimate", "repair_estimate", "rent_estimate_monthly", "listed_date",
   "days_listed",

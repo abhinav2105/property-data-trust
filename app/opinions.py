@@ -45,7 +45,10 @@ def build_facts(item: dict, records: list[dict]) -> dict:
     return {
         "question": item["message"],
         "field": LABELS.get(item["field"], item["field"]),
-        "address": f"{item['address']}, {item['city']}, {item['state']}",
+        # When the address is the question, naming the one in use would be a hint.
+        "address": ", ".join(
+            [item["address"]] * (item["field"] != "address") + [item["city"], item["state"]]
+        ),
         "allowed_choices": [*values, NOT_ENOUGH],
         "known_warnings": [
             {"source": c.get("source"), "warning": warning}

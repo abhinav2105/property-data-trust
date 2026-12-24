@@ -174,6 +174,15 @@ def test_the_daily_limit_stops_new_requests(db, gemini, monkeypatch):
     assert gemini.requests == []
 
 
+def test_when_the_address_is_the_question_the_ai_gets_no_hint(db, gemini):
+    commit(SIMILAR)
+    decide(pair_for("4518 Mesquite Ave"), None, address_unsure=True)
+    item = next(q for q in client.get("/api/reviews").json() if q["field"] == "address")
+    gemini.answer = opinion(choice="not_enough_evidence")
+    assert ask(item["id"]).status_code == 200
+    assert gemini.facts()["address"] == "Atlanta, GA"
+
+
 # --- Finding possible duplicates (no AI) ---
 
 
@@ -231,9 +240,10 @@ def pair_for(address):
     )
 
 
-def decide(pair, keep_id, reviewer="Abhi"):
+def decide(pair, keep_id, reviewer="Abhi", address_unsure=False):
     return client.post(
-        f"/api/duplicates/{pair['id']}/decision", json={"keep_id": keep_id, "reviewer": reviewer}
+        f"/api/duplicates/{pair['id']}/decision",
+        json={"keep_id": keep_id, "reviewer": reviewer, "address_unsure": address_unsure},
     )
 
 
@@ -323,3 +333,64 @@ def test_the_price_check_runs_from_start_to_finish(gemini, capsys):
     gemini.answer = opinion(choice="322000")
     check_ai.check_conflict()
     assert "The AI chose 322000" in capsys.readouterr().out
+
+
+# --- Same house, but which address? ---
+
+
+def merge_unsure():
+    commit(SIMILAR)
+    merged = decide(pair_for("4518 Mesquite Ave"), None, address_unsure=True).json()["property_id"]
+    item = next(q for q in client.get("/api/reviews").json() if q["field"] == "address")
+    assert item["property_id"] == merged
+    return merged, item
+
+
+def answer(item, value):
+    return client.post(
+        f"/api/reviews/{item['id']}/decision", json={"value": value, "reviewer": "Abhi"}
+    )
+
+
+def test_an_unsure_address_merges_the_houses_and_asks_a_person(db):
+    merged, item = merge_unsure()
+    assert client.get("/api/properties").json()["total"] == 17
+    assert {(c["value"], c["source"]) for c in item["candidates"]} == {
+        ("4518 Mesquite Ave", "Manual Entry"), ("4581 Mesquite Ave", "Legacy System"),
+    }
+    assert (item["suggestion_strength"], item["blocks_export"]) == ("none", False)
+    export = client.get("/api/export.csv").content.decode("utf-8-sig")
+    line = next(row for row in export.splitlines() if "Mesquite" in row)
+    assert "address waiting for review" in line
+
+
+@pytest.mark.parametrize("address", ["4518 Mesquite Ave", "4581 Mesquite Ave", "4519 Mesquite Ave"])
+def test_any_address_can_turn_out_to_be_right(db, address):
+    merged, item = merge_unsure()
+    assert answer(item, address).status_code == 200
+    house = client.get(f"/api/properties/{merged}").json()
+    assert (house["values"]["address"], house["export_status"]) == (address, "ready")
+    assert house["history"][0]["actor"] == "Abhi"
+    # Both old spellings still lead to this house.
+    commit(SIMILAR)
+    assert client.get("/api/properties").json()["total"] == 17
+    assert not [q for q in client.get("/api/reviews").json() if q["field"] == "address"]
+
+
+def test_an_unusable_address_is_refused(db):
+    _, item = merge_unsure()
+    response = answer(item, "somewhere")
+    assert response.status_code == 422
+    assert "usable street address" in response.json()["detail"]
+
+
+def test_the_address_from_more_sources_is_used_for_now(db):
+    header = HEADER.strip() + ",year_built\n"
+    row = "{},Atlanta,GA,30315,5,3,2510,187000,{},1962"
+    commit((header + "\n".join([
+        row.format("10 Hickry St", "LEGACY"), row.format("10 Hickory St", "Partner Feed"),
+        row.format("10 Hickory St", "Manual Entry"),
+    ])).encode())
+    merged = decide(pair_for("10 Hickry St"), None, address_unsure=True).json()["property_id"]
+    house = client.get(f"/api/properties/{merged}").json()
+    assert house["values"]["address"] == "10 Hickory St"

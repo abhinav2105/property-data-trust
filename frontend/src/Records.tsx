@@ -2,7 +2,7 @@ import type { HouseRecord } from "./api";
 import { fieldName, sentenceCase } from "./words";
 
 const ROWS = [
-  "list_price", "beds", "baths", "sqft", "zip", "city", "property_type", "status", "year_built",
+  "address", "list_price", "beds", "baths", "sqft", "zip", "city", "property_type", "status", "year_built",
   "lot_sqft", "arv_estimate", "repair_estimate", "rent_estimate_monthly", "days_listed",
   "listed_date", "id",
 ];

@@ -221,9 +221,15 @@ export const askOpinion = (questionId: number) =>
 export const listDuplicates = () => request<DuplicatePair[]>("/api/duplicates");
 export const askAboutDuplicates = () =>
   request<DuplicatePair[]>("/api/duplicates/ask", { method: "POST" });
-export const decideDuplicate = (id: number, keepId: number | null, reviewer: string) =>
+/** The house whose address to keep, "unsure" which one is right, or "separate" houses. */
+export type PairChoice = number | "unsure" | "separate";
+export const decideDuplicate = (id: number, choice: PairChoice, reviewer: string) =>
   request<{ property_id: number | null }>(`/api/duplicates/${id}/decision`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ keep_id: keepId, reviewer }),
+    body: JSON.stringify({
+      keep_id: typeof choice === "number" ? choice : null,
+      address_unsure: choice === "unsure",
+      reviewer,
+    }),
   });

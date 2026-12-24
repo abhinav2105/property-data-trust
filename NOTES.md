@@ -20,3 +20,5 @@ Hours worked:
 - Data: match houses by address + city + state, because the file's IDs repeat across different houses.
 - Product: a price conflict goes to a person with a suggestion, and blocks the export. Missing beds, baths, ZIP or sqft only warn.
 - Cut: login. Reviewers type their name, so it isn't verified. In production, employees would sign in with their company credentials and that name would be recorded.
+- AI: AI answers are advice and may change depending on the model. In our check, gemini-3.5-flash-lite got 8 of 9 known pairs right. It called 4518 / 4581 Mesquite Ave different houses with "high" confidence, then said probably the same house on the live site. So a person makes every merge.
+- Product: added "Same house, not sure which address" after I asked how a reviewer would know which address is right. The records can't prove it, so the houses are joined and a question stays open.

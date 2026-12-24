@@ -121,7 +121,8 @@ def ask_for_opinion(item_id: int) -> dict:
 
 
 class PairDecision(BaseModel):
-    keep_id: int | None  # null: they are different houses
+    keep_id: int | None  # null: they are different houses, or the address is unsure
+    address_unsure: bool = False
     reviewer: str = Field(max_length=100)
 
 
@@ -140,7 +141,9 @@ def ask_about_duplicates() -> list[dict]:
 @app.post("/api/duplicates/{pair_id}/decision")
 def decide_duplicate(pair_id: int, decision: PairDecision) -> dict:
     with connect() as conn:
-        return duplicates.decide(conn, pair_id, decision.keep_id, decision.reviewer)
+        return duplicates.decide(
+            conn, pair_id, decision.keep_id, decision.reviewer, decision.address_unsure
+        )
 
 
 @app.get("/api/properties")

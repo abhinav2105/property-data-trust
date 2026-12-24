@@ -8,6 +8,7 @@ from collections import defaultdict
 from difflib import SequenceMatcher
 
 from psycopg import Connection
+from psycopg.types.json import Jsonb
 
 from app import ai
 from app.db import connect
@@ -224,8 +225,15 @@ def check_verdicts(answer: dict, facts: dict) -> None:
 # --- Deciding ----------------------------------------------------------------
 
 
-def decide(conn: Connection, pair_id: int, keep_id: int | None, reviewer: str) -> dict:
-    """Merge the pair into the house with the right address, or keep both (None)."""
+def decide(
+    conn: Connection, pair_id: int, keep_id: int | None, reviewer: str,
+    address_unsure: bool = False,
+) -> dict:
+    """Merge the pair into the house with the right address, or keep both (None).
+
+    With address_unsure, the pair is merged, one address is used for now, and the
+    review queue asks which one is right.
+    """
     reviewer = " ".join(reviewer.split())
     if not reviewer:
         raise DecisionRefused("Add your name, so the history shows who decided.")
@@ -238,6 +246,10 @@ def decide(conn: Connection, pair_id: int, keep_id: int | None, reviewer: str) -
     if pair["status"] != "open":
         raise AlreadyDecided(f"This pair was already decided by {pair['decided_by']}.")
     ids = (pair["first_id"], pair["second_id"])
+    sources = _sources(conn, ids)
+    if address_unsure:
+        # More sources is only a tie-breaker for the meantime, not an answer.
+        keep_id = max(ids, key=lambda house_id: (len(sources[house_id]), -house_id))
     if keep_id is not None and keep_id not in ids:
         raise DecisionRefused("Choose one of the two houses to keep.")
     conn.execute(
@@ -258,4 +270,35 @@ def decide(conn: Connection, pair_id: int, keep_id: int | None, reviewer: str) -
         conn, extra, houses[keep_id], reviewer,
         "Joined with a record of the same house whose address was written differently.",
     )
+    if address_unsure:
+        _ask_which_address(conn, keep_id, [houses[i] for i in ids], sources)
     return {"property_id": keep_id}
+
+
+def _sources(conn: Connection, ids: tuple[int, int]) -> dict[int, list[str]]:
+    found = {house_id: [] for house_id in ids}
+    for row in conn.execute(
+        "SELECT DISTINCT property_id, source FROM raw_rows WHERE property_id = ANY(%s)"
+        " ORDER BY source", (list(ids),),
+    ):
+        found[row["property_id"]].append(row["source"])
+    return found
+
+
+def _ask_which_address(conn: Connection, keep_id: int, houses: list[dict], sources: dict) -> None:
+    candidates = [
+        {"value": house["address"], "source": ", ".join(sources[house["id"]])} for house in houses
+    ]
+    conn.execute(
+        "INSERT INTO review_items (property_id, import_id, field, problem, message, blocks_export,"
+        " candidates, suggestion_reason)"
+        " SELECT %s, max(import_id), 'address', 'address_unsure', %s, false, %s, %s"
+        " FROM raw_rows WHERE property_id = %s"
+        " ON CONFLICT (property_id, field) WHERE status = 'open' DO UPDATE SET"
+        " candidates = review_items.candidates || excluded.candidates",
+        (
+            keep_id, "Two records of this house have different addresses.", Jsonb(candidates),
+            "The records can't show which address is the typo. Check county records or a map.",
+            keep_id,
+        ),
+    )

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import {
-  type DuplicatePair, askAboutDuplicates, decideDuplicate, listDuplicates,
+  type DuplicatePair, type PairChoice, askAboutDuplicates, decideDuplicate, listDuplicates,
 } from "./api";
 import { ReviewTabs } from "./ReviewTabs";
 import { useReviewer } from "./reviewer";
@@ -39,14 +39,16 @@ export function DuplicatesPage({ onDecided }: { onDecided: () => void }) {
     }
   }
 
-  async function decide(pair: DuplicatePair, keepId: number | null) {
-    await decideDuplicate(pair.id, keepId, reviewer);
+  async function decide(pair: DuplicatePair, choice: PairChoice) {
+    await decideDuplicate(pair.id, choice, reviewer);
     const [a, b] = [pair.first.address, pair.second.address];
     setPairs(await listDuplicates());
     setSaved(
-      keepId === null
+      choice === "separate"
         ? `Saved. ${a} and ${b} stay separate.`
-        : `Saved. ${a} and ${b} are now one house.`,
+        : `Saved. ${a} and ${b} are now one house.${
+            choice === "unsure" ? " Questions now asks which address is right." : ""
+          }`,
     );
     onDecided();
     window.scrollTo(0, 0);
@@ -109,14 +111,14 @@ export function DuplicatesPage({ onDecided }: { onDecided: () => void }) {
 function Pair(props: {
   pair: DuplicatePair;
   hasName: boolean;
-  onDecide: (pair: DuplicatePair, keepId: number | null) => Promise<void>;
+  onDecide: (pair: DuplicatePair, choice: PairChoice) => Promise<void>;
 }) {
   const { pair, hasName } = props;
   const { first, second } = pair;
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
 
-  async function decide(keepId: number | null) {
+  async function decide(choice: PairChoice) {
     if (!hasName) {
       setError("Add your name at the top first, so the history shows who decided.");
       return;
@@ -124,7 +126,7 @@ function Pair(props: {
     setSaving(true);
     setError("");
     try {
-      await props.onDecide(pair, keepId);
+      await props.onDecide(pair, choice);
     } catch (e) {
       setError((e as Error).message);
       setSaving(false);
@@ -191,11 +193,17 @@ function Pair(props: {
         <button className="button" disabled={saving} onClick={() => void decide(pair.second_id)}>
           Same house: {second.address}
         </button>
-        <button className="button quiet" disabled={saving} onClick={() => void decide(null)}>
+        <button className="button" disabled={saving} onClick={() => void decide("unsure")}>
+          Same house, not sure which address
+        </button>
+        <button className="button quiet" disabled={saving} onClick={() => void decide("separate")}>
           Different houses
         </button>
       </div>
-      <p className="note">Choose the address that's written correctly. Joining can't be undone here.</p>
+      <p className="note">
+        If it's the same house, choose the address that's written correctly. Joining can't be undone
+        here, but the address can be changed later if you're not sure.
+      </p>
     </section>
   );
 }

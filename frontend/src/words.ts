@@ -28,6 +28,7 @@ const PROBLEMS: Record<string, string> = {
   unclear_date: "Date could be read two ways",
   future_date: "Listing date in the future",
   date_mismatch: "Listing date and days listed don't fit together",
+  address_unsure: "Two addresses, one house",
   lookalike: "Same details as a house at another address",
   rejected_row: "Row we couldn't use",
   match_by_address: "Matched by address",

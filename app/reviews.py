@@ -9,7 +9,8 @@ from app.imports import TIME_ZONE, VALUE_COLUMNS, lock_trusted_data, recheck
 from app.matching import match_key
 from app.reconcile import as_text
 
-REVIEWABLE = {name for name in VALUE_COLUMNS if name not in ("address", "state")}
+# Address and city are part of the house's key, so they are changed by _move instead.
+SIMPLE_FIELDS = set(VALUE_COLUMNS) - {"address", "city", "state"}
 
 
 class NotFound(LookupError):
@@ -127,8 +128,8 @@ def decide(
     )
     property_id = house["id"]
     if new != old:
-        if name == "city":
-            property_id = _correct_city(conn, house, new, reviewer)
+        if name in ("address", "city"):
+            property_id = _move(conn, house, name, new, reviewer)
         else:
             _set_value(conn, property_id, name, new)
     return {"property_id": property_id, "status": status, "value": new}
@@ -162,7 +163,7 @@ def check_value(name: str, text: str, house: dict) -> str:
     value = row.values.get(name)
     if row.reject_reason or value is None:
         reasons = [f.message for f in row.findings if f.field == name]
-        raise DecisionRefused(reasons[0] if reasons else "Enter a value.")
+        raise DecisionRefused(reasons[0] if reasons else row.reject_reason or "Enter a value.")
     return as_text(value)
 
 
@@ -176,7 +177,7 @@ def _get_item(conn: Connection, item_id: int) -> dict:
 
 
 def _set_value(conn: Connection, property_id: int, name: str, value: str) -> None:
-    assert name in REVIEWABLE  # the name goes into the SQL text, so it must be a known column
+    assert name in SIMPLE_FIELDS  # the name goes into the SQL text, so it must be a known column
     conn.execute(
         f"UPDATE properties p SET {name} ="
         f" (jsonb_populate_record(p, jsonb_build_object(%s::text, %s::text))).{name} WHERE id = %s",
@@ -184,9 +185,10 @@ def _set_value(conn: Connection, property_id: int, name: str, value: str) -> Non
     )
 
 
-def _correct_city(conn: Connection, house: dict, city: str, reviewer: str) -> int:
-    """Move the house to its real city, joining it with the house already there, if any."""
-    new_key = match_key(house | {"city": city})
+def _move(conn: Connection, house: dict, name: str, value: str, reviewer: str) -> int:
+    """Correct an address or city, joining the house already there, if any."""
+    assert name in ("address", "city")  # the name goes into the SQL text
+    new_key = match_key(house | {name: value})
     old_keys = [house["match_key"], *house["other_keys"]]
     other = conn.execute(
         "SELECT id FROM properties WHERE match_key = %s AND merged_into IS NULL AND id <> %s",
@@ -194,15 +196,15 @@ def _correct_city(conn: Connection, house: dict, city: str, reviewer: str) -> in
     ).fetchone()
     if other is None:
         conn.execute(
-            "UPDATE properties SET city = %s, match_key = %s, other_keys = %s WHERE id = %s",
-            (city, new_key, [key for key in old_keys if key != new_key], house["id"]),
+            f"UPDATE properties SET {name} = %s, match_key = %s, other_keys = %s WHERE id = %s",
+            (value, new_key, [key for key in old_keys if key != new_key], house["id"]),
         )
         return house["id"]
 
     target = conn.execute("SELECT * FROM properties WHERE id = %s", (other["id"],)).fetchone()
     join_houses(
         conn, house, target, reviewer,
-        "Joined with a record of the same house whose city was misspelled.",
+        f"Joined with a record of the same house whose {name} was wrong.",
     )
     return target["id"]
 
@@ -219,6 +221,11 @@ def join_houses(conn: Connection, extra: dict, target: dict, reviewer: str, reas
     conn.execute(
         "UPDATE properties SET merged_into = %s WHERE id = %s OR merged_into = %s",
         (target["id"], extra["id"], extra["id"]),
+    )
+    # Frees the key, in case the target later turns out to belong at that address.
+    conn.execute(
+        "UPDATE properties SET match_key = match_key || '|merged ' || id WHERE id = %s",
+        (extra["id"],),
     )
     conn.execute(
         "UPDATE properties SET other_keys = other_keys || %s WHERE id = %s",
