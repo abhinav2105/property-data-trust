@@ -199,26 +199,35 @@ def _correct_city(conn: Connection, house: dict, city: str, reviewer: str) -> in
         )
         return house["id"]
 
+    target = conn.execute("SELECT * FROM properties WHERE id = %s", (other["id"],)).fetchone()
+    join_houses(
+        conn, house, target, reviewer,
+        "Joined with a record of the same house whose city was misspelled.",
+    )
+    return target["id"]
+
+
+def join_houses(conn: Connection, extra: dict, target: dict, reviewer: str, reason: str) -> None:
+    """Make two houses one. The extra house is kept, but points to the target."""
     conn.execute(
         "UPDATE review_items SET status = 'resolved', decided_by = %s, decided_at = now()"
-        " WHERE property_id = %s AND status = 'open'", (reviewer, house["id"]),
+        " WHERE property_id = %s AND status = 'open'", (reviewer, extra["id"]),
     )
     conn.execute(
-        "UPDATE raw_rows SET property_id = %s WHERE property_id = %s", (other["id"], house["id"])
+        "UPDATE raw_rows SET property_id = %s WHERE property_id = %s", (target["id"], extra["id"])
     )
     conn.execute(
         "UPDATE properties SET merged_into = %s WHERE id = %s OR merged_into = %s",
-        (other["id"], house["id"], house["id"]),
+        (target["id"], extra["id"], extra["id"]),
     )
     conn.execute(
         "UPDATE properties SET other_keys = other_keys || %s WHERE id = %s",
-        (old_keys, other["id"]),
+        ([extra["match_key"], *extra["other_keys"]], target["id"]),
     )
     conn.execute(
         "INSERT INTO change_history (property_id, field, old_value, new_value, actor_type, actor,"
         " reason) VALUES (%s, 'record', %s, %s, 'person', %s, %s)",
-        (other["id"], f"{house['address']}, {house['city']}", f"{house['address']}, {city}",
-         reviewer, "Joined with a record of the same house whose city was misspelled."),
+        (target["id"], f"{extra['address']}, {extra['city']}",
+         f"{target['address']}, {target['city']}", reviewer, reason),
     )
-    recheck(conn, other["id"])
-    return other["id"]
+    recheck(conn, target["id"])

@@ -11,6 +11,7 @@ Hours worked:
 - Claude said days_listed was wrong in almost every row. I questioned it, we checked, and only 23 rows are provably inconsistent.
 
 ## What broke and how I fixed it
+- Dec 24, 1:18 AM: the real AI check failed with error 400 on both models, even though every test passed. Claude had sent "application/json" where Google expects APPLICATION_JSON, and the tests used a stand-in that accepted anything. Fixed the value, added a test for it, and made refused requests say why instead of "busy".
 
 ## Decisions for the log
 - Hosting: Vercel + Neon. A reviewer's first click shouldn't take a minute, and data must survive a redeploy.

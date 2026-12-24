@@ -1,0 +1,19 @@
+record_id,id,address,city,state,zip,property_type,beds,baths,sqft,year_built,lot_sqft,list_price,arv_estimate,repair_estimate,rent_estimate_monthly,days_listed,status,source,listed_date
+S0001,T001,1618 Hickory Ln,Fort Worth,TX,76133,Single Family,3,2,1684,1974,7120,142000,231000,31000,1890,34,Active,Partner Feed,2026-10-05
+S0003,T003,2208 Poplar Dr,Memphis,TN,38118,Single Family,4,2,1932,1968,8450,98000,176000,42000,1540,51,Active,LEGACY,2026-10-05
+S0005,T005,1840 Magnolia Blvd,Houston,TX,77021,Townhouse,2,2.5,1410,1999,2890,165000,242000,18000,2010,22,Active,county_records,2026-10-05
+S0007,T007,2217 N Elm St,Dallas,TX,75216,Single Family,3,1,1288,1956,6630,119000,198000,37000,1620,47,Active,agent spreadsheet,2026-10-05
+S0009,T009,4518 Mesquite Ave,Atlanta,GA,30315,Duplex,5,3,2510,1962,9340,187000,304000,55000,2780,29,Active,manual entry,2026-10-05
+S0011,T011,607 Sycamore Ct,Indianapolis,IN,46218,Single Family,3,1.5,1366,1951,5980,76000,141000,33000,1290,63,Active,Partner Feed,2026-10-05
+S0013,T013,310 Oak St,Kansas City,MO,64130,Single Family,3,2,1540,1965,6210,102000,179000,29000,1450,18,Active,LEGACY,2026-10-05
+S0015,T015,725 Pine Dr,Memphis,TN,38109,Single Family,2,1,944,1949,7015,58000,109000,26000,980,40,Active,county_records,2026-10-05
+S0017,T017,1201 Birch Ct,Houston,TX,77033,Single Family,3,2,1602,2006,4800,154000,219000,15000,1840,26,Active,agent spreadsheet,2026-10-05
+S0002,T002,1618 Hickry Lane,Fort Worth,TX,76133,Single Family,3,2,1684,1974,7120,145000,231000,31000,1890,34,Active,county_records,2026-10-19
+S0004,T004,2208 Popler Drive,Memphis,TN,,Single Family,4,2,1932,1968,8450,98000,176000,42000,1540,51,Active,agent spreadsheet,2026-10-19
+S0006,T006,1840 Magnolia,Houston,TX,77021,Townhouse,2,,1410,1999,2890,165000,242000,18000,2010,22,Active,manual entry,2026-10-19
+S0008,T008,2217 North Elm Street,Dallas,TX,75216,Single Family,3,1,1288,1956,6630,119000,198000,37000,1620,47,Active,Partner Feed,2026-10-19
+S0010,T010,4581 Mesquite Ave,Atlanta,GA,30315,Duplex,5,3,2510,1962,9340,187000,304000,55000,2780,29,Active,LEGACY,2026-10-19
+S0012,T012,607 Syca more Ct,Indianapolis,IN,46218,Single Family,3,1.5,1366,1951,5980,74000,141000,33000,1290,63,Active,county_records,2026-10-19
+S0014,T014,310 Oak Ave,Kansas City,MO,64127,Duplex,6,4,2980,1931,4875,158000,266000,61000,2690,73,Active,agent spreadsheet,2026-10-19
+S0016,T016,725 Pike Dr,Memphis,TN,38127,Single Family,4,3,2205,2004,9880,171000,238000,14000,1870,12,Active,manual entry,2026-10-19
+S0018,T018,1203 Birch Ct,Houston,TX,77033,Single Family,4,2.5,2146,2006,4800,189000,219000,15000,2230,9,Active,Partner Feed,2026-10-19

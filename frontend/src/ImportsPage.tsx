@@ -4,7 +4,10 @@ import { House } from "./Street";
 import { count, percent, when } from "./words";
 
 const STATE = { staged: "Waiting for you", committed: "Added", discarded: "Discarded" };
-const SAMPLE = "sample-messy-properties.csv";
+const SAMPLES = [
+  { file: "sample-messy-properties.csv", label: "Try the sample file" },
+  { file: "sample-similar-addresses.csv", label: "Try one with address typos" },
+];
 const SKYLINE: Status[] = ["ready", "warning", "ready", "blocked", "ready"];
 
 const STEPS = [
@@ -59,10 +62,10 @@ export function ImportsPage() {
     choose(event.dataTransfer.files[0]);
   }
 
-  async function sampleFile() {
-    const response = await fetch(`/${SAMPLE}`);
+  async function sampleFile(name: string) {
+    const response = await fetch(`/${name}`);
     if (!response.ok) throw new Error("Couldn't load the sample file. Try again.");
-    return new File([await response.blob()], SAMPLE, { type: "text/csv" });
+    return new File([await response.blob()], name, { type: "text/csv" });
   }
 
   return (
@@ -114,13 +117,16 @@ export function ImportsPage() {
             <label htmlFor="file" className="button">
               Choose a file
             </label>
-            <button
-              className="button quiet"
-              disabled={uploading}
-              onClick={() => void upload(sampleFile)}
-            >
-              Try the sample file
-            </button>
+            {SAMPLES.map(({ file, label }) => (
+              <button
+                key={file}
+                className="button quiet"
+                disabled={uploading}
+                onClick={() => void upload(() => sampleFile(file))}
+              >
+                {label}
+              </button>
+            ))}
           </div>
         </div>
       </section>

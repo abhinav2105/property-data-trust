@@ -182,6 +182,7 @@ export type HouseRow = {
 };
 
 export type HouseList = {
+  files: number;
   counts: Record<Status, number>;
   total: number;
   page_size: number;
@@ -192,3 +193,37 @@ export const listHouses = (status: Status | "", search: string, page: number) =>
   request<HouseList>(
     `/api/properties?${new URLSearchParams({ status, search, page: String(page) })}`,
   );
+
+export type Opinion = {
+  choice: string;
+  confidence: "low" | "medium" | "high";
+  reasons: string[];
+  next_step: string;
+  model: string;
+};
+
+export type PairHouse = Record<string, string | null> & { address: string; city: string };
+
+export type DuplicatePair = {
+  id: number;
+  first_id: number;
+  second_id: number;
+  why: string;
+  ai_verdict: "same_house" | "different_houses" | "unsure" | null;
+  ai_confidence: string | null;
+  ai_reason: string | null;
+  first: PairHouse;
+  second: PairHouse;
+};
+
+export const askOpinion = (questionId: number) =>
+  request<Opinion>(`/api/reviews/${questionId}/opinion`, { method: "POST" });
+export const listDuplicates = () => request<DuplicatePair[]>("/api/duplicates");
+export const askAboutDuplicates = () =>
+  request<DuplicatePair[]>("/api/duplicates/ask", { method: "POST" });
+export const decideDuplicate = (id: number, keepId: number | null, reviewer: string) =>
+  request<{ property_id: number | null }>(`/api/duplicates/${id}/decision`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ keep_id: keepId, reviewer }),
+  });

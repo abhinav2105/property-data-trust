@@ -3,6 +3,7 @@
 const FIELDS: Record<string, string> = {
   list_price: "price",
   sqft: "square footage",
+  sources: "sources",
   zip: "ZIP code",
   listed_date: "listing date",
   year_built: "year built",

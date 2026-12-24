@@ -88,7 +88,8 @@ export function HousesPage() {
       <section className="panel compared">
         <h2>Export Clean Data</h2>
         <p>
-          The file has {count(exported, "house")}.{" "}
+          The file has {count(exported, "house")}, combined from every file you've added (
+          {list.files.toLocaleString("en-US")} so far).{" "}
           {counts.warning > 0 &&
             `${counts.warning.toLocaleString("en-US")} of them have a gap, named in the warnings column. `}
           {counts.blocked > 0 &&

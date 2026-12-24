@@ -5,6 +5,7 @@ description = "Turns messy property data into data people can trust, with a reco
 requires-python = ">=3.13,<3.14"
 dependencies = [
     "fastapi>=0.168,<1",
+    "httpx>=0.28",
     "psycopg[binary]>=3.3,<4",
     "python-multipart>=0.0.30",
     "tzdata>=2026.1",
@@ -12,7 +13,6 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = [
-    "httpx>=0.29",
     "pytest>=9",
     "python-dotenv>=1.2",
     "uvicorn>=0.58",

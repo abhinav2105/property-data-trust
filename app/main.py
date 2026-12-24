@@ -10,7 +10,7 @@ from fastapi import FastAPI, Query, Request, UploadFile
 from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field
 
-from app import houses, imports, reviews
+from app import ai, duplicates, houses, imports, opinions, reviews
 from app.csv_file import FileRejected
 from app.db import DatabaseNotConfigured, connect
 
@@ -48,6 +48,11 @@ def already_handled(_: Request, exc: RuntimeError) -> JSONResponse:
     return JSONResponse({"detail": str(exc)}, status_code=409)
 
 
+@app.exception_handler(ai.AIUnavailable)
+def ai_unavailable(_: Request, exc: ai.AIUnavailable) -> JSONResponse:
+    return JSONResponse({"detail": str(exc)}, status_code=503)
+
+
 @app.get("/api/imports")
 def list_imports() -> list[dict]:
     with connect() as conn:
@@ -73,6 +78,7 @@ def get_import(import_id: int) -> dict:
 def commit_import(import_id: int) -> dict:
     with connect() as conn:
         imports.commit(conn, import_id)
+        duplicates.refresh(conn)
     return get_import(import_id)
 
 
@@ -107,6 +113,34 @@ def decide_review(item_id: int, decision: Decision) -> dict:
 def reopen_review(item_id: int) -> dict:
     with connect() as conn:
         return {"id": reviews.reopen(conn, item_id)}
+
+
+@app.post("/api/reviews/{item_id}/opinion")
+def ask_for_opinion(item_id: int) -> dict:
+    return opinions.get_opinion(item_id)
+
+
+class PairDecision(BaseModel):
+    keep_id: int | None  # null: they are different houses
+    reviewer: str = Field(max_length=100)
+
+
+@app.get("/api/duplicates")
+def list_duplicates() -> list[dict]:
+    with connect() as conn:
+        return duplicates.list_open(conn)
+
+
+@app.post("/api/duplicates/ask")
+def ask_about_duplicates() -> list[dict]:
+    duplicates.ask_about_pairs()
+    return list_duplicates()
+
+
+@app.post("/api/duplicates/{pair_id}/decision")
+def decide_duplicate(pair_id: int, decision: PairDecision) -> dict:
+    with connect() as conn:
+        return duplicates.decide(conn, pair_id, decision.keep_id, decision.reviewer)
 
 
 @app.get("/api/properties")

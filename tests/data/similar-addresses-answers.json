@@ -1,0 +1,47 @@
+[
+  {
+    "first": "1618 Hickory Ln",
+    "second": "1618 Hickry Lane",
+    "answer": "same_house"
+  },
+  {
+    "first": "2208 Poplar Dr",
+    "second": "2208 Popler Drive",
+    "answer": "same_house"
+  },
+  {
+    "first": "1840 Magnolia Blvd",
+    "second": "1840 Magnolia",
+    "answer": "same_house"
+  },
+  {
+    "first": "2217 N Elm St",
+    "second": "2217 North Elm Street",
+    "answer": "same_house"
+  },
+  {
+    "first": "4518 Mesquite Ave",
+    "second": "4581 Mesquite Ave",
+    "answer": "same_house"
+  },
+  {
+    "first": "607 Sycamore Ct",
+    "second": "607 Syca more Ct",
+    "answer": "same_house"
+  },
+  {
+    "first": "310 Oak St",
+    "second": "310 Oak Ave",
+    "answer": "different_houses"
+  },
+  {
+    "first": "725 Pine Dr",
+    "second": "725 Pike Dr",
+    "answer": "different_houses"
+  },
+  {
+    "first": "1201 Birch Ct",
+    "second": "1203 Birch Ct",
+    "answer": "different_houses"
+  }
+]

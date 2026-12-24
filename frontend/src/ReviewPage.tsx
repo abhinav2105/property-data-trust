@@ -1,24 +1,17 @@
 import { type FormEvent, useEffect, useState } from "react";
 import { type House, type Question, answerQuestion, getHouse, listQuestions } from "./api";
+import { AiOpinion } from "./AiOpinion";
 import { Records } from "./Records";
+import { ReviewTabs } from "./ReviewTabs";
+import { useReviewer } from "./reviewer";
 import { count, fieldName, fieldValue, problemName, sentenceCase } from "./words";
-
-const NAME_KEY = "reviewer-name";
-
-function savedName(): string {
-  try {
-    return localStorage.getItem(NAME_KEY) ?? "";
-  } catch {
-    return "";
-  }
-}
 
 export function ReviewPage({ selectedId }: { selectedId: number | null }) {
   const [questions, setQuestions] = useState<Question[] | null>(null);
   const [field, setField] = useState("");
   const [error, setError] = useState("");
   const [saved, setSaved] = useState("");
-  const [reviewer, setReviewer] = useState(savedName);
+  const [reviewer, setReviewer] = useReviewer();
 
   async function load() {
     try {
@@ -34,15 +27,6 @@ export function ReviewPage({ selectedId }: { selectedId: number | null }) {
   useEffect(() => {
     void load();
   }, []);
-
-  function rename(name: string) {
-    setReviewer(name);
-    try {
-      localStorage.setItem(NAME_KEY, name);
-    } catch {
-      // The name just won't be remembered next time.
-    }
-  }
 
   if (!questions) {
     return (
@@ -89,6 +73,7 @@ export function ReviewPage({ selectedId }: { selectedId: number | null }) {
             : "No house is waiting for a decision."
         }
       />
+      <ReviewTabs current="questions" />
       <p role="status" className={saved ? "saved" : undefined}>
         {saved}
       </p>
@@ -128,7 +113,7 @@ export function ReviewPage({ selectedId }: { selectedId: number | null }) {
             key={selected.id}
             question={selected}
             reviewer={reviewer}
-            onRename={rename}
+            onRename={setReviewer}
             onAnswered={answered}
             onStale={() => void load()}
             onSkip={() => {
@@ -278,6 +263,8 @@ function Detail(props: {
           <strong>We can't suggest one.</strong> {q.suggestion_reason}
         </p>
       )}
+
+      <AiOpinion question={q} />
 
       <form onSubmit={submit}>
         <fieldset disabled={saving}>

@@ -42,7 +42,10 @@ def list_houses(conn: Connection, status: str = "", search: str = "", page: int 
     for house in houses:
         for name in ("baths", "list_price"):
             house[name] = as_text(house[name])
-    return {"counts": counts, "total": total, "page_size": PAGE_SIZE, "houses": houses}
+    files = conn.execute(
+        "SELECT count(*) AS n FROM imports WHERE status = 'committed'"
+    ).fetchone()["n"]
+    return {"files": files, "counts": counts, "total": total, "page_size": PAGE_SIZE, "houses": houses}
 
 
 def export_csv(conn: Connection, include_gaps: bool = True) -> str:

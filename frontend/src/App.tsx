@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { listQuestions } from "./api";
+import { listDuplicates, listQuestions } from "./api";
+import { DuplicatesPage } from "./DuplicatesPage";
 import { HousePage } from "./HousePage";
 import { HousesPage } from "./HousesPage";
 import { ImportPage } from "./ImportPage";
@@ -26,7 +27,10 @@ export function App() {
 
   // The count in the menu is a convenience, so a failure here stays quiet.
   const refreshCount = useCallback(() => {
-    listQuestions().then((items) => setOpen(items.length), () => setOpen(null));
+    Promise.all([listQuestions(), listDuplicates()]).then(
+      ([questions, pairs]) => setOpen(questions.length + pairs.length),
+      () => setOpen(null),
+    );
   }, []);
   useEffect(refreshCount, [hash, refreshCount]);
 
@@ -35,12 +39,16 @@ export function App() {
     content = <ImportPage key={id} id={Number(id)} onAdded={refreshCount} />;
   } else if (page === "review") {
     content = <ReviewPage selectedId={id ? Number(id) : null} />;
+  } else if (page === "duplicates") {
+    content = <DuplicatesPage onDecided={refreshCount} />;
   } else if (page === "houses") {
     content = id ? <HousePage key={id} id={Number(id)} /> : <HousesPage />;
   }
 
   // A single house belongs to no menu item, so nothing is highlighted there.
-  const current = page === "houses" && id ? "" : page === "review" || page === "houses" ? page : "import";
+  let current = "import";
+  if (page === "review" || page === "duplicates") current = "review";
+  else if (page === "houses") current = id ? "" : "houses";
   return (
     <>
       <header className="site">

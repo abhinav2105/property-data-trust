@@ -576,6 +576,86 @@ legend {
   gap: 0 1rem;
 }
 
+/* Review tabs */
+.tabs {
+  display: flex;
+  gap: 1.75rem;
+  margin-top: 1.25rem;
+  border-bottom: 1px solid var(--line);
+}
+.tabs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--soft-ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+.tabs a:hover,
+.tabs a[aria-current] {
+  color: var(--ink);
+  box-shadow: inset 0 -3px var(--blue);
+}
+
+/* AI: violet is used for nothing else, so its words never pass for a rule's. */
+.ai {
+  margin-top: 1rem;
+}
+.ai.answered {
+  padding: 1rem 1.25rem;
+  border: 1px solid #cdbfe8;
+  border-radius: 8px;
+  background: #f6f2fd;
+}
+.ai h3 {
+  margin: 0 0 0.3rem;
+  color: #54349b;
+}
+.ai p,
+.ai ul {
+  margin: 0 0 0.6rem;
+}
+.ai ul {
+  padding-left: 1.2rem;
+}
+.ai small {
+  color: var(--soft-ink);
+  font-size: 0.9rem;
+}
+.verdict {
+  max-width: none;
+  padding: 0.8rem 1rem;
+  border-left: 5px solid #54349b;
+  background: #f6f2fd;
+}
+
+/* Possible duplicates */
+.pair-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1rem 1.5rem;
+  margin-top: 1.5rem;
+}
+.pair-tools .field {
+  flex: 0 1 18rem;
+  margin-top: 0;
+}
+.pair .records :is(th, td) {
+  white-space: normal;
+}
+.pair h2 {
+  margin-bottom: 0.3rem;
+  font-size: 1.35rem;
+}
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
 /* Records side by side */
 .records {
   margin: 0.75rem 0 1rem;
@@ -866,7 +946,8 @@ td:last-child {
     align-items: center;
     min-height: 44px;
   }
-  .detail .actions .button {
+  .detail .actions .button,
+  .pair .actions .button {
     justify-content: center;
     width: 100%;
   }
