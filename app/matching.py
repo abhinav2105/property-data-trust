@@ -65,12 +65,20 @@ def match_key(values: dict) -> str:
     return "|".join((values["address"], values["city"], values["state"])).lower()
 
 
-def build_houses(rows: list[CleanRow], today: date) -> list[House]:
-    """Merge rows into houses. Also updates each row's findings with the outcome."""
+def build_houses(
+    rows: list[CleanRow], today: date, other_keys: dict[str, str] | None = None
+) -> list[House]:
+    """Merge rows into houses. Also updates each row's findings with the outcome.
+
+    other_keys maps a key a person has corrected (such as a misspelled city) to
+    the house's real key.
+    """
+    other_keys = other_keys or {}
     groups: dict[str, list[CleanRow]] = defaultdict(list)
     for row in rows:
         if not row.reject_reason:
-            groups[match_key(row.values)].append(row)
+            key = match_key(row.values)
+            groups[other_keys.get(key, key)].append(row)
 
     scores = source_scores(rows)
     zips_by_city = defaultdict(set)
@@ -146,7 +154,7 @@ def _settle(house: House, name: str, scores: dict, today: date) -> None:
     house.reasons[name] = (
         f"All {len(having)} records with a value agree."
         if len(having) > 1
-        else f"From {having[0].source}, row {having[0].row_number}."
+        else f"From {having[0].origin}."
     )
     _mark_filled(house, name, value, having[0])
 
@@ -158,8 +166,8 @@ def _mark_filled(house: House, name: str, value: object, origin: CleanRow) -> No
             if finding.field == name and row.values.get(name) is None:
                 row.findings[i] = replace(
                     finding, action="fixed", new_value=str(value),
-                    message=f"{finding.message} Used the value from {origin.source},"
-                    f" row {origin.row_number}, for the same house.",
+                    message=f"{finding.message} Used the value from {origin.origin},"
+                    " for the same house.",
                 )
 
 
@@ -184,7 +192,7 @@ def _settle_listed_date(house: House, today: date) -> None:
     house.values["listed_date"] = chosen.values["listed_date"]
     house.reasons["listed_date"] = (
         f"Earliest {'believable ' if believable else ''}date,"
-        f" from {chosen.source}, row {chosen.row_number}."
+        f" from {chosen.origin}."
     )
     _mark_filled(house, "listed_date", chosen.values["listed_date"], chosen)
 
@@ -228,6 +236,7 @@ def _candidates(rows: list[CleanRow], name: str) -> tuple[dict, ...]:
             "value": str(row.values[name]),
             "source": row.source,
             "row_number": row.row_number,
+            "import_id": row.import_id,
             "listed_date": str(row.values.get("listed_date") or "") or None,
             "warnings": [f.message for f in row.findings if f.action in ("flagged", "noted")],
         }

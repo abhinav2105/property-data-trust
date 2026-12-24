@@ -6,6 +6,8 @@ requires-python = ">=3.13,<3.14"
 dependencies = [
     "fastapi>=0.168,<1",
     "psycopg[binary]>=3.3,<4",
+    "python-multipart>=0.0.30",
+    "tzdata>=2026.1",
 ]
 
 [project.optional-dependencies]

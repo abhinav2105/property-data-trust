@@ -1,18 +1,438 @@
+:root {
+  --ink: #14263d;
+  --soft-ink: #4d5e73;
+  --line: #ccd6e0;
+  --wash: #eef3f8;
+  --blue: #1f4e8c;
+  --amber: #f0b03f;
+  --red: #b4281e;
+  --green: #17704f;
+  --night: #16274a;
+}
+
+* {
+  box-sizing: border-box;
+}
 body {
+  overflow-x: clip;
   margin: 0;
-  color: #1c2430;
-  font: 16px/1.5 system-ui, sans-serif;
+  background: #fff;
+  color: var(--ink);
+  font: 1rem/1.5 "Public Sans Variable", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+a {
+  color: var(--blue);
+}
+:focus-visible,
+input[type="file"]:focus-visible + label {
+  outline: 3px solid var(--amber);
+  outline-offset: 2px;
+}
+
+.site {
+  background: var(--night);
+}
+.site a {
+  display: block;
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 1rem 1.25rem 0;
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
 }
 main {
-  max-width: 40rem;
+  max-width: 64rem;
   margin: 0 auto;
-  padding: 2rem 1rem;
+  padding: 0 1.25rem 5rem;
 }
-button {
+
+/* The evening sky at the top of each page. It runs the full width of the window. */
+.hero {
+  margin: 0 calc(50% - 50vw);
+  background: linear-gradient(var(--night), #2b4a80);
+  color: #fff;
+}
+.hero .inner {
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 2.5rem 1.25rem 2.5rem;
+}
+.hero a {
+  color: #cfdcf2;
+}
+.hero p {
+  margin: 0;
+  color: #cfdcf2;
+  font-size: 1.05rem;
+  overflow-wrap: anywhere;
+}
+h1 {
+  margin: 0.75rem 0 0.6rem;
+  font-size: clamp(2rem, 6vw, 3.6rem);
+  font-weight: 780;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+h2 {
+  margin: 3.5rem 0 1rem;
+  font-size: 1.6rem;
+  font-weight: 720;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+p {
+  max-width: 68ch;
+  margin: 0 0 1rem;
+}
+.note {
+  color: var(--soft-ink);
+  overflow-wrap: anywhere;
+}
+.note {
+  margin-top: 0.75rem;
+  font-size: 0.9rem;
+}
+.alert {
+  margin-top: 1rem;
+  padding-left: 0.75rem;
+  border-left: 4px solid var(--red);
+  color: var(--red);
+  font-weight: 600;
+}
+
+/* Buttons */
+.button {
+  display: inline-flex;
+  align-items: center;
   min-height: 44px;
-  padding: 0 1rem;
+  padding: 0 1.1rem;
+  border: 2px solid var(--blue);
+  border-radius: 4px;
+  background: var(--blue);
+  color: #fff;
   font: inherit;
+  font-weight: 650;
+  cursor: pointer;
 }
-[role="alert"] {
-  color: #a4161a;
+.button:hover {
+  background: #173c6d;
+}
+.button.quiet {
+  background: #fff;
+  color: var(--blue);
+}
+.button.quiet:hover {
+  background: var(--wash);
+}
+.button:disabled,
+input:disabled + .button {
+  opacity: 0.6;
+  cursor: progress;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+/* Upload */
+.dropzone {
+  position: relative;
+  margin-top: 2rem;
+  padding: 2rem 1.5rem;
+  border: 2px dashed #8ea3ba;
+}
+.dropzone.dragging {
+  border-color: var(--blue);
+  background: var(--wash);
+}
+.dropzone input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.dropzone p {
+  margin: 0.9rem 0 0;
+  color: var(--soft-ink);
+}
+
+/* Street */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 2.25rem;
+  margin: 2rem 0 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.legend strong {
+  font-size: 1.6rem;
+  font-weight: 750;
+  line-height: 1;
+}
+.legend .house {
+  display: block;
+  width: 26px;
+  height: 29px;
+  margin: 0;
+}
+.street {
+  display: flex;
+  flex-wrap: wrap;
+  row-gap: 12px;
+}
+/* The line under each house joins its neighbors' to make the road. */
+.street .house {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  padding: 0 4px;
+  border-bottom: 3px solid #0d1933;
+}
+.house .walls {
+  fill: var(--wall);
+}
+.house .roof {
+  fill: var(--roof);
+}
+.house .lit {
+  fill: #fff2b8;
+}
+.house .dark {
+  fill: #3b2a08;
+}
+.house .boards {
+  fill: none;
+  stroke: #ffe1dc;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+.house.ready {
+  --wall: #3fae88;
+  --roof: #a5e3cb;
+}
+.house.warning {
+  --wall: #f0b03f;
+  --roof: #ffe0a3;
+}
+.house.blocked {
+  --wall: #c5402f;
+  --roof: #ff9d8f;
+}
+
+/* Decision */
+.decision {
+  margin-top: 2rem;
+  padding: 1.75rem;
+  border-radius: 10px;
+  background: var(--wash);
+}
+.decision h2 {
+  margin-top: 0;
+}
+.decision > :last-child {
+  margin-bottom: 0;
+}
+.decision ul {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+summary {
+  margin-top: 1rem;
+  padding: 0.5rem 0;
+  color: var(--blue);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Panels */
+.panel {
+  margin-top: 2rem;
+  padding: 1.75rem;
+  border: 1px solid #b4c3d4;
+  border-radius: 10px;
+}
+.panel h2 {
+  margin-top: 0;
+}
+.panel > :last-child {
+  margin-bottom: 0;
+}
+.panel tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+/* Findings */
+.findings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 2rem 2.5rem;
+}
+.findings section {
+  border-top: 5px solid var(--mark);
+}
+.findings .rejected {
+  --mark: var(--red);
+}
+.findings .flagged {
+  --mark: var(--amber);
+}
+.findings .fixed {
+  --mark: var(--green);
+}
+.findings .noted {
+  --mark: #8ea3ba;
+}
+h3 {
+  margin: 0.9rem 0 0.1rem;
+  font-size: 1.15rem;
+}
+.findings p {
+  margin-bottom: 0.6rem;
+  color: var(--soft-ink);
+}
+.findings dl {
+  margin: 0;
+}
+.findings dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--line);
+}
+.findings dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+/* Before and after */
+.compare td {
+  font-size: 1.5rem;
+  font-weight: 720;
+  line-height: 1.2;
+}
+.compare tbody th {
+  vertical-align: middle;
+}
+.compare td:nth-child(2) {
+  color: #66778b;
+  font-weight: 500;
+}
+.compare td:last-child {
+  color: var(--green);
+}
+
+/* Source score */
+.score {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.track {
+  width: 9rem;
+  height: 8px;
+  border-radius: 4px;
+  background: #d5e0ee;
+}
+.track span {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--blue);
+}
+
+/* Tables */
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+th,
+td {
+  padding: 0.6rem 1rem 0.6rem 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+thead th {
+  border-bottom-color: var(--ink);
+  font-size: 0.9rem;
+}
+tbody th {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.number {
+  text-align: right;
+}
+.number + th:not(.number),
+.number + td:not(.number) {
+  padding-left: 2rem;
+}
+th:last-child,
+td:last-child {
+  padding-right: 0;
+}
+
+@media (max-width: 40rem) {
+  .hero .inner {
+    padding-top: 1.75rem;
+  }
+  .legend {
+    flex-direction: column;
+  }
+  .street .house {
+    width: 32px;
+    height: 34px;
+    padding: 0 3px;
+  }
+  .track {
+    width: 5rem;
+  }
+  .decision,
+  .panel {
+    padding: 1.25rem;
+  }
+  /* Wide tables become a labeled list, so nothing scrolls sideways. */
+  .stack thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .stack tr {
+    display: block;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .stack th,
+  .stack td {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.15rem 0 !important;
+    border: 0;
+    text-align: right;
+  }
+  .stack tbody th {
+    font-weight: 700;
+    text-align: left;
+  }
+  .stack td::before {
+    content: attr(data-label);
+    flex: none;
+    color: var(--soft-ink);
+    text-align: left;
+  }
 }

@@ -4,11 +4,15 @@ import logging
 from pathlib import Path
 
 import psycopg
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Request, UploadFile
 from fastapi.responses import JSONResponse
 
+from app import imports
+from app.csv_file import FileRejected
 from app.db import DatabaseNotConfigured, connect
 
+# Vercel refuses request bodies over 4.5 MB.
+MAX_FILE_BYTES = 4 * 1024 * 1024
 FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend" / "dist"
 
 logger = logging.getLogger(__name__)
@@ -23,23 +27,54 @@ def database_unavailable(_: Request, exc: Exception) -> JSONResponse:
     return JSONResponse({"detail": "The database is unavailable."}, status_code=503)
 
 
-# Step 1 only: proves that data survives a redeploy. Replaced by the real app.
-@app.get("/api/checks")
-def list_checks() -> dict:
-    with connect() as conn:
-        total = conn.execute("SELECT count(*) AS n FROM deploy_checks").fetchone()["n"]
-        rows = conn.execute(
-            "SELECT id, created_at FROM deploy_checks ORDER BY id DESC LIMIT 5"
-        ).fetchall()
-    return {"total": total, "latest": rows}
+@app.exception_handler(FileRejected)
+def file_rejected(_: Request, exc: FileRejected) -> JSONResponse:
+    return JSONResponse({"detail": str(exc)}, status_code=422)
 
 
-@app.post("/api/checks", status_code=201)
-def add_check() -> dict:
+@app.exception_handler(imports.ImportNotFound)
+def not_found(_: Request, exc: imports.ImportNotFound) -> JSONResponse:
+    return JSONResponse({"detail": str(exc)}, status_code=404)
+
+
+@app.exception_handler(imports.ImportAlreadyHandled)
+def already_handled(_: Request, exc: imports.ImportAlreadyHandled) -> JSONResponse:
+    return JSONResponse({"detail": str(exc)}, status_code=409)
+
+
+@app.get("/api/imports")
+def list_imports() -> list[dict]:
     with connect() as conn:
-        return conn.execute(
-            "INSERT INTO deploy_checks DEFAULT VALUES RETURNING id, created_at"
-        ).fetchone()
+        return imports.list_imports(conn)
+
+
+@app.post("/api/imports", status_code=201)
+def upload_file(file: UploadFile) -> dict:
+    content = file.file.read(MAX_FILE_BYTES + 1)
+    if len(content) > MAX_FILE_BYTES:
+        raise FileRejected("The file is larger than 4 MB. Split it into smaller files.")
+    with connect() as conn:
+        return {"id": imports.stage(conn, file.filename or "upload.csv", content)}
+
+
+@app.get("/api/imports/{import_id}")
+def get_import(import_id: int) -> dict:
+    with connect() as conn:
+        return imports.get_report(conn, import_id)
+
+
+@app.post("/api/imports/{import_id}/commit")
+def commit_import(import_id: int) -> dict:
+    with connect() as conn:
+        imports.commit(conn, import_id)
+    return get_import(import_id)
+
+
+@app.post("/api/imports/{import_id}/discard")
+def discard_import(import_id: int) -> dict:
+    with connect() as conn:
+        imports.discard(conn, import_id)
+    return get_import(import_id)
 
 
 # API routes always win over these files. check_dir=False lets the API and its

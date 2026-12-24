@@ -34,6 +34,12 @@ class CleanRow:
     reject_reason: str | None = None
     # The digits we did receive, used to check a full ZIP from another record.
     partial_zip: str | None = None
+    import_id: int | None = None
+
+    @property
+    def origin(self) -> str:
+        text = f"{self.source}, row {self.row_number}"
+        return f"{text} of import {self.import_id}" if self.import_id else text
 
     def add(self, problem, name, action, message, old=None, new=None):
         self.findings.append(
