@@ -51,17 +51,17 @@ export function ImportPage({ id }: { id: number }) {
       <Decision item={item} working={working} onFinish={finish} />
       {alert}
 
-      <section className="panel">
+      <section className="panel found">
         <h2>What We Found</h2>
         <Problems report={report} />
       </section>
 
-      <section className="panel">
+      <section className="panel compared">
         <h2>Before and After</h2>
         <BeforeAfter report={report} />
       </section>
 
-      <section className="panel">
+      <section className="panel sources">
         <h2>Quality by Source</h2>
         <Sources report={report} />
       </section>

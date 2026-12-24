@@ -139,16 +139,55 @@ input:disabled + .button {
   margin-top: 1.25rem;
 }
 
-/* Upload */
+/* Home */
+.home .inner {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 2.5rem;
+  padding-bottom: 0;
+}
+.home .inner > :first-child {
+  max-width: 36rem;
+  padding-bottom: 5.5rem;
+}
+.skyline {
+  display: flex;
+  flex: none;
+  align-items: flex-end;
+  padding-bottom: 2.4rem;
+}
+.skyline .house {
+  width: 62px;
+  height: 70px;
+  margin-right: 6px;
+}
+.skyline .house:nth-child(even) {
+  width: 78px;
+  height: 88px;
+}
 .dropzone {
   position: relative;
-  margin-top: 2rem;
-  padding: 2rem 1.5rem;
-  border: 2px dashed #8ea3ba;
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  margin-top: -2.4rem;
+  padding: 2rem;
+  border: 2px dashed #7f9bc0;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 10px 30px rgb(22 39 74 / 14%);
 }
 .dropzone.dragging {
   border-color: var(--blue);
   background: var(--wash);
+}
+.dropzone h2 {
+  margin: 0 0 0.25rem;
+}
+.dropzone p {
+  margin: 0;
+  color: var(--soft-ink);
 }
 .dropzone input {
   position: absolute;
@@ -156,8 +195,69 @@ input:disabled + .button {
   height: 1px;
   opacity: 0;
 }
-.dropzone p {
-  margin: 0.9rem 0 0;
+.file-icon {
+  flex: none;
+  width: 84px;
+  height: 98px;
+}
+.file-icon .sheet {
+  fill: #e3edfa;
+}
+.file-icon .fold {
+  fill: #a9c4e8;
+}
+.file-icon .arrow {
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 1.5rem 2.5rem;
+  margin: 3rem 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+.steps li {
+  display: grid;
+  grid-template-columns: 2.4rem 1fr;
+  column-gap: 0.9rem;
+  counter-increment: step;
+}
+.steps li::before {
+  content: counter(step);
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 50%;
+  background: var(--night);
+  color: #fff2b8;
+  font-weight: 750;
+}
+.steps h3 {
+  margin: 0.3rem 0 0.2rem;
+}
+.steps p {
+  margin: 0;
+  color: var(--soft-ink);
+}
+.state {
+  font-weight: 650;
+  white-space: nowrap;
+}
+.state.committed {
+  color: var(--green);
+}
+.state.staged {
+  color: #875a00;
+}
+.state.discarded {
   color: var(--soft-ink);
 }
 
@@ -234,8 +334,8 @@ input:disabled + .button {
 .decision {
   margin-top: 2rem;
   padding: 1.75rem;
+  border: 2px solid var(--blue);
   border-radius: 10px;
-  background: var(--wash);
 }
 .decision h2 {
   margin-top: 0;
@@ -259,8 +359,25 @@ summary {
 .panel {
   margin-top: 2rem;
   padding: 1.75rem;
-  border: 1px solid #b4c3d4;
+  border: 1px solid var(--panel-line);
   border-radius: 10px;
+  background: var(--panel);
+}
+/* Pale tints of the street's own colors: window light, green walls, evening sky. */
+.found {
+  --panel: #fff9ea;
+  --panel-line: #ecd9a8;
+  --line: #ebdfc2;
+}
+.compared {
+  --panel: #edf7f2;
+  --panel-line: #b2d8c6;
+  --line: #cbe2d7;
+}
+.sources {
+  --panel: #eef4fc;
+  --panel-line: #b9cde8;
+  --line: #cddbed;
 }
 .panel h2 {
   margin-top: 0;
@@ -326,7 +443,7 @@ h3 {
   vertical-align: middle;
 }
 .compare td:nth-child(2) {
-  color: #66778b;
+  color: #55667a;
   font-weight: 500;
 }
 .compare td:last-child {
@@ -343,7 +460,7 @@ h3 {
   width: 9rem;
   height: 8px;
   border-radius: 4px;
-  background: #d5e0ee;
+  background: #c9d8ec;
 }
 .track span {
   display: block;
@@ -387,6 +504,30 @@ td:last-child {
 @media (max-width: 40rem) {
   .hero .inner {
     padding-top: 1.75rem;
+  }
+  .home .inner {
+    display: block;
+  }
+  .home .inner > :first-child {
+    padding-bottom: 1.5rem;
+  }
+  .skyline .house {
+    width: 44px;
+    height: 50px;
+  }
+  .skyline .house:nth-child(even) {
+    width: 54px;
+    height: 61px;
+  }
+  .dropzone {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1.5rem 1.25rem;
+  }
+  .file-icon {
+    width: 54px;
+    height: 63px;
   }
   .legend {
     flex-direction: column;

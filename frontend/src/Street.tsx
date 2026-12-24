@@ -18,7 +18,7 @@ const SHAPES = [
  * Lit windows: ready. One dark window: something is missing. Boarded up: blocked.
  * The windows repeat what the color says, so color is never the only clue.
  */
-function House({ status, shape = 0 }: { status: Status; shape?: number }) {
+export function House({ status, shape = 0 }: { status: Status; shape?: number }) {
   const { roof, walls, chimney } = SHAPES[shape];
   return (
     <svg className={`house ${status}`} viewBox="0 0 32 36">
