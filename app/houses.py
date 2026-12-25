@@ -25,7 +25,7 @@ def list_houses(conn: Connection, status: str = "", search: str = "", page: int 
     ):
         counts[row["export_status"]] = row["n"]
     # Typed % and _ should be found as written, not act as wildcards.
-    text = search.strip().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+    text = search.replace("\0", "").strip().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
     where = (
         " FROM properties p JOIN property_status s ON s.property_id = p.id"
         " WHERE (%(status)s = '' OR s.export_status = %(status)s)"

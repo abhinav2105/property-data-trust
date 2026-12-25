@@ -120,7 +120,7 @@ def clean_address(text: str) -> str | None:
 
 
 def clean_state(text: str) -> str | None:
-    text = _tidy(text)
+    text = _tidy(text.replace(".", ""))
     state = ref.STATE_NAMES.get(text.lower(), text.upper())
     return state if state in ref.STATES else None
 

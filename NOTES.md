@@ -1,8 +1,10 @@
 # Build notes
 
-Start time (with timezone): Wed Dec 23, 2026, 5:58 PM ET
-End time: (deadline Thu Dec 24, 2026, 5:58 PM ET)
-Hours worked:
+Time spent building, by session:
+- Session 1: 40 min
+- Session 2: 20 min
+- Session 3: 2 h 30 min
+- Session 4: in progress
 
 ## Planning before the clock
 - Dec 23: read the brief, analyzed the data and set the rules with Claude. No product code written.
@@ -11,6 +13,7 @@ Hours worked:
 - Claude said days_listed was wrong in almost every row. I questioned it, we checked, and only 23 rows are provably inconsistent.
 
 ## What broke and how I fixed it
+- Tried 36 bad files and odd requests, 6 clicks on "add" at once, and files of up to 30,000 rows. Trusted data was never damaged, but five things needed fixing: "List Price" was refused as a column name, semicolon and tab files were refused, full state names like Colorado got rows rejected, a search with a hidden character crashed, and very large files would have overloaded the review page (now limited to 5,000 rows per file).
 - Dec 24, 1:18 AM: the real AI check failed with error 400 on both models, even though every test passed. Claude had sent "application/json" where Google expects APPLICATION_JSON, and the tests used a stand-in that accepted anything. Fixed the value, added a test for it, and made refused requests say why instead of "busy".
 
 ## Decisions for the log

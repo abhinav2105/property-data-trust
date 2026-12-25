@@ -6,6 +6,9 @@ import { ReviewTabs } from "./ReviewTabs";
 import { useReviewer } from "./reviewer";
 import { count, fieldName, fieldValue, problemName, sentenceCase } from "./words";
 
+// A longer list slows the page down. Answering questions brings the next ones in.
+const MAX_LISTED = 200;
+
 export function ReviewPage({ selectedId }: { selectedId: number | null }) {
   const [questions, setQuestions] = useState<Question[] | null>(null);
   const [field, setField] = useState("");
@@ -95,7 +98,7 @@ export function ReviewPage({ selectedId }: { selectedId: number | null }) {
               </select>
             </label>
             <ul>
-              {shown.map((q) => (
+              {shown.slice(0, MAX_LISTED).map((q) => (
                 <li key={q.id}>
                   <a
                     href={`#/review/${q.id}`}
@@ -108,6 +111,7 @@ export function ReviewPage({ selectedId }: { selectedId: number | null }) {
                 </li>
               ))}
             </ul>
+            {shown.length > MAX_LISTED && <p className="note">Showing the first {MAX_LISTED}.</p>}
           </section>
           <Detail
             key={selected.id}

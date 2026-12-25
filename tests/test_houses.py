@@ -105,6 +105,7 @@ def test_list_filters_searches_and_pages(messy):
     assert [house["address"] for house in found] == ["4347 Ash Ave"]
     assert client.get("/api/properties", params={"search": "%"}).json()["total"] == 0
     assert client.get("/api/properties?status=nope").status_code == 422
+    assert client.get("/api/properties?search=%00").status_code == 200
 
 
 def test_an_empty_database_exports_only_the_column_names(db):

@@ -177,3 +177,9 @@ def test_the_clean_file_needs_no_review():
     rows = clean_rows(read_csv((DATA / "properties.csv").read_bytes()), TODAY)
     assert len(rows) == 30
     assert not [f for row in rows for f in row.findings if f.action != "fixed"]
+
+
+@pytest.mark.parametrize("text", ["CO", "co", "Colorado", " colorado ", "Co."])
+def test_state_names_and_codes(text):
+    row = clean(city="Denver", state=text, zip="80202")
+    assert (row.values["state"], row.reject_reason) == ("CO", None)
