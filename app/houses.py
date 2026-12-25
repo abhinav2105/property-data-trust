@@ -58,7 +58,7 @@ def export_csv(conn: Connection, include_gaps: bool = True) -> str:
         " (SELECT array_agg(q.field ORDER BY q.field) FROM review_items q"
         "  WHERE q.property_id = p.id AND q.status = 'open') AS open_fields"
         " FROM properties p JOIN property_status s ON s.property_id = p.id"
-        " WHERE s.export_status = ANY(%s) ORDER BY p.city, p.address, p.id",
+        " WHERE s.export_status = ANY(%s) ORDER BY p.id",
         (statuses,),
     ).fetchall()
     output = io.StringIO()

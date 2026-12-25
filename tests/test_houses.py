@@ -37,6 +37,8 @@ def test_export_leaves_out_houses_without_a_settled_price(messy):
     assert len(rows) == 112
     assert all(float(row["list_price"]) > 0 for row in rows)
     assert "4347 Ash Ave" not in {row["address"] for row in rows}
+    ids = [int(row["id"]) for row in rows]
+    assert ids == sorted(ids)
 
 
 def test_export_names_every_gap_instead_of_hiding_it(messy):
