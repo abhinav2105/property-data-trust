@@ -32,5 +32,5 @@ On a team, I wouldn't trust AI to have the final word. Its results should always
 
 ## Full history
 
-- Claude: _link to be added_
+- Claude: [AI interaction transcript](AI_TRANSCRIPT.md), condensed and lightly edited from the full chat export.
 - Gemini: it only runs inside the app. Its instructions are in `app/opinions.py` and `app/duplicates.py`.

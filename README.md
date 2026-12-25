@@ -110,8 +110,7 @@ One test compares our answers with the challenge's clean file, `properties.csv`.
 
 ## AI usage
 
-- [AI log](AI_LOG.md): tools, prompts, mistakes and how I checked the work
-- AI history: _link to be added_
+See the [AI log](AI_LOG.md) and the [AI interaction transcript](AI_TRANSCRIPT.md).
 
 Inside the app, AI only gives advice. Code refuses any answer that picks a value or quotes a figure that isn't in the records, and only a person can change data. Its answers can change from one model or run to the next.
 
